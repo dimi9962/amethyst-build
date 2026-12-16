@@ -1,0 +1,45 @@
+name: Build Amethyst iOS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 120
+    steps:
+      - name: Get Amethyst-iOS source
+        run: |
+          git clone --depth 1 --recursive --shallow-submodules \
+            https://github.com/AngelAuraMC/Amethyst-iOS.git amethyst
+
+      - name: Install JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '8'
+
+      - name: Install build tools
+        run: brew install cmake ldid make
+
+      - name: Build ipa and tipa
+        working-directory: amethyst
+        run: |
+          export PATH=/opt/homebrew/bin:$PATH
+          export BOOTJDK="$JAVA_HOME/bin"
+          export SLIMMED=1
+          gmake -j$(sysctl -n hw.ncpu) package PLATFORM=2
+          gmake -j$(sysctl -n hw.ncpu) package PLATFORM=2 TROLLSTORE_JIT_ENT=1
+          ls -lah artifacts
+
+      - name: Upload ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: amethyst-ipa
+          path: amethyst/artifacts/*.ipa
+
+      - name: Upload tipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: amethyst-tipa
+          path: amethyst/artifacts/*.tipa
