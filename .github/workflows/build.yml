@@ -13,6 +13,12 @@ jobs:
           git clone --depth 1 --recursive --shallow-submodules \
             https://github.com/AngelAuraMC/Amethyst-iOS.git amethyst
 
+      - name: Patch missing header
+        run: |
+          f=amethyst/Natives/JavaLauncher.m
+          { echo '#import <mach/mach.h>'; cat "$f"; } > /tmp/JavaLauncher.m
+          mv /tmp/JavaLauncher.m "$f"
+
       - name: Install JDK 8
         uses: actions/setup-java@v4
         with:
