@@ -20,7 +20,12 @@ jobs:
           java-version: '8'
 
       - name: Install build tools
-        run: brew install cmake ldid make
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: |
+          sudo curl -fsSL -o /usr/local/bin/ldid https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_macosx_x86_64
+          sudo chmod +x /usr/local/bin/ldid
+          brew install make
 
       - name: Build ipa and tipa
         working-directory: amethyst
